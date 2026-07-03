@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ค้นหาตัวตน — คณะไหนใช่สำหรับคุณ</title>
+<meta name="description" content="แบบทดสอบค้นหาตัวตน 15 ข้อ เพื่อค้นหาคณะและสายที่เหมาะกับคุณที่สุด">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Taviraj:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon-950:#2B0808;
+    --maroon-900:#3D0C0C;
+    --maroon-800:#551313;
+    --maroon-700:#6B1414;
+    --maroon-600:#832020;
+    --gold:#C9A227;
+    --gold-light:#E4C766;
+    --cream:#F5EDE0;
+    --cream-dim:#D9C9B0;
+    --rose-muted:#D9A5A5;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--maroon-950);
+    color:var(--cream);
+    font-family:'Sarabun',sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    padding:0 22px;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  .frame-border{
+    position:fixed;
+    inset:10px;
+    border:1px solid rgba(201,162,39,0.35);
+    pointer-events:none;
+    z-index:1;
+  }
+  header.topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 0 10px;
+    font-family:'Taviraj',serif;
+    font-size:14px;
+    letter-spacing:1.5px;
+    color:var(--rose-muted);
+    text-transform:uppercase;
+    z-index:2;
+  }
+  .seal{
+    width:20px;height:20px;
+    border:1px solid var(--gold);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .seal svg{width:11px;height:11px;fill:var(--gold);}
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 0 50px;z-index:2;}
+
+  /* Intro */
+  .intro{text-align:center;}
+  .emblem{
+    width:96px;height:96px;margin:0 auto 26px;
+    border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .emblem::before{
+    content:"";
+    position:absolute;inset:8px;
+    border:0.5px solid rgba(201,162,39,0.5);
+    border-radius:50%;
+  }
+  .emblem svg{width:40px;height:40px;fill:var(--gold);}
+  h1.title{
+    font-family:'Taviraj',serif;
+    font-weight:600;
+    font-size:34px;
+    line-height:1.25;
+    margin:0 0 14px;
+    color:var(--cream);
+  }
+  p.subtitle{
+    font-size:16px;
+    line-height:1.7;
+    color:var(--cream-dim);
+    margin:0 0 34px;
+    max-width:360px;
+    margin-left:auto;margin-right:auto;
+  }
+  .meta-row{
+    display:flex;justify-content:center;gap:24px;
+    font-size:13px;color:var(--rose-muted);
+    margin-bottom:34px;
+    font-family:'Taviraj',serif;
+    letter-spacing:0.5px;
+  }
+  .meta-row span{display:flex;align-items:center;gap:6px;}
+
+  button.btn-primary{
+    background:var(--gold);
+    color:var(--maroon-950);
+    border:none;
+    font-family:'Taviraj',serif;
+    font-weight:600;
+    font-size:17px;
+    letter-spacing:0.5px;
+    padding:16px 20px;
+    border-radius:2px;
+    width:100%;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  button.btn-primary:hover{background:var(--gold-light);}
+  button.btn-secondary{
+    background:transparent;
+    color:var(--cream);
+    border:1px solid rgba(245,237,224,0.35);
+    font-family:'Sarabun',sans-serif;
+    font-weight:500;
+    font-size:15px;
+    padding:14px 18px;
+    border-radius:2px;
+    width:100%;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  button.btn-secondary:hover{border-color:var(--gold);background:rgba(201,162,39,0.08);}
+
+  /* Question */
+  .progress-line{
+    display:flex;gap:4px;margin-bottom:22px;
+  }
+  .progress-line i{
+    flex:1;height:2px;background:rgba(245,237,224,0.15);
+    position:relative;overflow:hidden;
+  }
+  .progress-line i.done::after{
+    content:"";position:absolute;inset:0;background:var(--gold);
+  }
+  .q-count{
+    font-family:'Taviraj',serif;
+    font-size:13px;
+    letter-spacing:1px;
+    color:var(--rose-muted);
+    text-transform:uppercase;
+    margin:0 0 14px;
+  }
+  .q-text{
+    font-family:'Taviraj',serif;
+    font-size:23px;
+    font-weight:500;
+    line-height:1.45;
+    margin:0 0 28px;
+    color:var(--cream);
+  }
+  .opt{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:rgba(245,237,224,0.03);
+    border:1px solid rgba(245,237,224,0.18);
+    color:var(--cream);
+    font-family:'Sarabun',sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    padding:15px 16px;
+    margin-bottom:10px;
+    border-radius:2px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .opt:hover{border-color:var(--gold);background:rgba(201,162,39,0.08);}
+
+  /* Result - acceptance letter styling */
+  .letter{
+    border:1px solid rgba(201,162,39,0.4);
+    padding:30px 26px;
+    position:relative;
+  }
+  .letter::before{
+    content:"";
+    position:absolute;inset:6px;
+    border:0.5px solid rgba(201,162,39,0.25);
+    pointer-events:none;
+  }
+  .letter-eyebrow{
+    text-align:center;
+    font-family:'Taviraj',serif;
+    font-size:12px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--rose-muted);
+    margin:0 0 20px;
+  }
+  .medal{
+    width:74px;height:74px;margin:0 auto 18px;
+    border-radius:50%;
+    background:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .medal svg{width:34px;height:34px;fill:var(--maroon-950);}
+  h2.result-name{
+    font-family:'Taviraj',serif;
+    font-weight:600;
+    font-size:26px;
+    text-align:center;
+    line-height:1.35;
+    margin:0 0 14px;
+    color:var(--cream);
+  }
+  p.result-desc{
+    text-align:center;
+    font-size:15px;
+    line-height:1.7;
+    color:var(--cream-dim);
+    margin:0 0 18px;
+  }
+  .divider{
+    height:1px;
+    background:rgba(201,162,39,0.3);
+    margin:0 0 18px;
+  }
+  .fac-label{
+    font-family:'Taviraj',serif;
+    font-size:12px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--rose-muted);
+    margin:0 0 8px;
+  }
+  .fac-list{
+    font-size:14px;
+    line-height:1.9;
+    color:var(--cream);
+    margin:0 0 22px;
+  }
+  .rank-row{margin-bottom:12px;}
+  .rank-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;color:var(--cream-dim);}
+  .rank-bar-outer{height:3px;background:rgba(245,237,224,0.12);}
+  .rank-bar-inner{height:100%;background:var(--rose-muted);}
+
+  .action-col{margin-top:24px;display:flex;flex-direction:column;gap:10px;}
+
+  footer{
+    text-align:center;
+    padding:24px 0 10px;
+    font-size:12px;
+    color:rgba(217,169,169,0.6);
+    font-family:'Taviraj',serif;
+    letter-spacing:0.5px;
+    z-index:2;
+  }
+
+  /* Share modal */
+  .modal-backdrop{
+    position:fixed;inset:0;
+    background:rgba(20,4,4,0.75);
+    display:none;
+    align-items:center;justify-content:center;
+    z-index:10;
+    padding:20px;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal-card{
+    background:var(--maroon-900);
+    border:1px solid var(--gold);
+    max-width:340px;
+    width:100%;
+    padding:28px 24px;
+    text-align:center;
+  }
+  .modal-card h3{
+    font-family:'Taviraj',serif;
+    font-size:19px;
+    font-weight:600;
+    margin:0 0 6px;
+    color:var(--cream);
+  }
+  .modal-card p{
+    font-size:13px;
+    color:var(--cream-dim);
+    margin:0 0 18px;
+  }
+  #qrcode{
+    background:#fff;
+    padding:12px;
+    display:inline-block;
+    margin-bottom:18px;
+    line-height:0;
+  }
+  .link-row{
+    display:flex;gap:8px;margin-bottom:14px;
+  }
+  .link-row input{
+    flex:1;
+    background:rgba(245,237,224,0.08);
+    border:1px solid rgba(245,237,224,0.25);
+    color:var(--cream);
+    font-size:12px;
+    padding:9px 10px;
+    border-radius:2px;
+    font-family:'Sarabun',sans-serif;
+  }
+  .link-row button{
+    background:var(--gold);
+    color:var(--maroon-950);
+    border:none;
+    font-size:12px;
+    font-weight:600;
+    padding:0 14px;
+    border-radius:2px;
+    cursor:pointer;
+    font-family:'Sarabun',sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="frame-border"></div>
+<div class="stage">
+  <header class="topbar">
+    <span>Faculty Finder</span>
+    <span class="seal"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.5L21 9l-5 4.6L17.4 21 12 17.3 6.6 21 8 13.6 3 9l6.6-.5z"/></svg></span>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>ทำแบบทดสอบเพื่อสำรวจแนวโน้มของตัวเองเท่านั้น ไม่ใช่การวัดผลทางวิชาการ</footer>
+</div>
+
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal-card">
+    <h3>แชร์ให้เพื่อนเล่น</h3>
+    <p>สแกน QR หรือคัดลอกลิงก์ด้านล่าง</p>
+    <div id="qrcode"></div>
+    <div class="link-row">
+      <input type="text" id="linkInput" readonly>
+      <button onclick="copyLink()">คัดลอก</button>
+    </div>
+    <button class="btn-secondary" onclick="closeShare()">ปิด</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var categories = {
+  MED:{name:"สายวิทยาศาสตร์สุขภาพ",desc:"ถนัดดูแลใส่ใจผู้อื่น ชอบความละเอียดรอบคอบ และสนใจร่างกายมนุษย์",fac:["แพทยศาสตร์","พยาบาลศาสตร์","เภสัชศาสตร์","ทันตแพทยศาสตร์","สัตวแพทยศาสตร์","สาธารณสุขศาสตร์"],icon:'<path d="M12 21s-7-4.5-9.5-9C.7 8.2 2.4 4 6.5 4c2 0 3.4 1.1 4 2.2A5 5 0 0113 4c4.1 0 5.8 4.2 4 8-2.5 4.5-9.5 9-9.5 9z"/>'},
+  ENG:{name:"สายวิศวกรรมศาสตร์",desc:"ชอบแก้ปัญหาด้วยตรรกะ สนใจกลไกและเทคโนโลยี",fac:["วิศวกรรมเครื่องกล","วิศวกรรมไฟฟ้า","วิศวกรรมโยธา","วิศวกรรมคอมพิวเตอร์","วิศวกรรมอุตสาหการ","วิศวกรรมเคมี"],icon:'<path d="M12 2l1.5 3.5L17 7l-3.5 1.5L12 12l-1.5-3.5L7 7l3.5-1.5z"/><circle cx="12" cy="16" r="4"/>'},
+  SCI:{name:"สายวิทยาศาสตร์และเทคโนโลยี",desc:"ชอบทดลอง วิเคราะห์ข้อมูล และตามเทคโนโลยีใหม่ๆ",fac:["วิทยาการคอมพิวเตอร์","เทคโนโลยีสารสนเทศ","วิทยาศาสตร์ทั่วไป","สถิติ","ปัญญาประดิษฐ์"],icon:'<path d="M9 2v6L4 18a2 2 0 002 3h12a2 2 0 002-3L15 8V2M9 2h6"/>'},
+  BUS:{name:"สายบริหารธุรกิจและเศรษฐศาสตร์",desc:"มีหัวธุรกิจ ชอบวางแผนและบริหารจัดการ",fac:["บริหารธุรกิจ","บัญชี","เศรษฐศาสตร์","การตลาด","การจัดการโลจิสติกส์"],icon:'<path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"/>'},
+  EDU:{name:"สายครุศาสตร์และศึกษาศาสตร์",desc:"ชอบถ่ายทอดความรู้และพัฒนาผู้อื่น",fac:["ครุศาสตร์","ศึกษาศาสตร์","จิตวิทยาการศึกษา","การศึกษาปฐมวัย"],icon:'<path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>'},
+  ART:{name:"สายศิลปกรรมศาสตร์",desc:"มีความคิดสร้างสรรค์ ชอบงานศิลปะและการออกแบบ",fac:["วิจิตรศิลป์","มัณฑนศิลป์","ดุริยางคศิลป์","ออกแบบผลิตภัณฑ์","แฟชั่นดีไซน์"],icon:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.3"/><circle cx="14" cy="9" r="1.3"/><circle cx="15" cy="14" r="1.3"/>'},
+  COM:{name:"สายนิเทศศาสตร์และสื่อสารมวลชน",desc:"ช่างพูด ช่างเล่าเรื่อง ชอบสื่อและงานคอนเทนต์",fac:["นิเทศศาสตร์","วารสารศาสตร์","สื่อสารมวลชน","ภาพยนตร์และดิจิทัลมีเดีย"],icon:'<rect x="3" y="7" width="14" height="10" rx="1"/><path d="M17 10l4-2v8l-4-2"/>'},
+  LAW:{name:"สายนิติศาสตร์และรัฐศาสตร์",desc:"ชอบถกเถียงอย่างมีเหตุผล สนใจความยุติธรรมและสังคม",fac:["นิติศาสตร์","รัฐศาสตร์","ความสัมพันธ์ระหว่างประเทศ","รัฐประศาสนศาสตร์"],icon:'<path d="M12 3v3M5 8l7-2 7 2M5 8l-2 5h5l-2-5zm14 0l-2 5h5l-2-5zM5 13v2a2 2 0 002 2h1a2 2 0 002-2v-2M17 13v2a2 2 0 002 2h1a2 2 0 002-2v-2M4 21h16"/>'},
+  HUM:{name:"สายมนุษยศาสตร์และภาษา",desc:"รักภาษาและวัฒนธรรม ชอบอ่านและตีความ",fac:["อักษรศาสตร์","ศิลปศาสตร์","ภาษาศาสตร์","ภาษาต่างประเทศ"],icon:'<path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/>'},
+  AGR:{name:"สายเกษตรศาสตร์",desc:"รักธรรมชาติ สนใจสิ่งมีชีวิตและความยั่งยืน",fac:["เกษตรศาสตร์","สัตวศาสตร์","ประมง","วนศาสตร์","เทคโนโลยีการเกษตร"],icon:'<path d="M12 22V10M12 10C12 6 9 3 5 3c0 4 3 7 7 7zM12 10c0-4 3-7 7-7 0 4-3 7-7 7z"/>'},
+  ARC:{name:"สายสถาปัตยกรรมศาสตร์",desc:"ชอบออกแบบพื้นที่ มองภาพรวมเชิงโครงสร้าง",fac:["สถาปัตยกรรมศาสตร์","ผังเมือง","ภูมิสถาปัตยกรรม","ออกแบบภายใน"],icon:'<path d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-8h6v8"/>'}
+};
+var questions = [
+ {q:"เวลาว่าง คุณชอบทำอะไรมากที่สุด?",o:[["ทดลองวิทยาศาสตร์ อ่านเรื่องเทคโนโลยี","SCI"],["วาดรูป แต่งเพลง ทำงานศิลปะ","ART"],["อ่านข่าว ติดตามการเมือง สังคม","LAW"],["ดูแลต้นไม้ สัตว์เลี้ยง","AGR"]]},
+ {q:"ถ้าเพื่อนไม่สบายใจ คุณจะ...",o:[["อยากดูแล ปลอบใจเรื่องสุขภาพใจ","MED"],["ชวนคุยเปลี่ยนเรื่อง เล่ามุกตลก","COM"],["ให้คำแนะนำอย่างมีเหตุผล","LAW"],["สอนวิธีจัดการปัญหาเป็นขั้นตอน","EDU"]]},
+ {q:"วิชาที่คุณชอบที่สุดในโรงเรียนคือ?",o:[["คณิตศาสตร์ ฟิสิกส์","ENG"],["ชีววิทยา เคมี","MED"],["ภาษาไทย ภาษาอังกฤษ","HUM"],["ศิลปะ ดนตรี","ART"]]},
+ {q:"งานในฝันของคุณเกี่ยวข้องกับอะไร?",o:[["ตัวเลข การเงิน ธุรกิจ","BUS"],["เทคโนโลยี โปรแกรม แอป","SCI"],["ออกแบบอาคาร พื้นที่ใช้สอย","ARC"],["การสอน ถ่ายทอดความรู้","EDU"]]},
+ {q:"ถ้าได้ไปทริปกับเพื่อน คุณมักเป็นคนที่...",o:[["วางแผนงบประมาณ จัดการเรื่องเงิน","BUS"],["ถ่ายรูป ถ่ายวิดีโอ ทำคอนเทนต์","COM"],["ดูแลความปลอดภัย ปฐมพยาบาล","MED"],["เลือกเส้นทาง ออกแบบกิจกรรม","ARC"]]},
+ {q:"คุณชอบดูสื่อประเภทไหนที่สุด?",o:[["สารคดีวิทยาศาสตร์ อวกาศ","SCI"],["ข่าวสังคม การเมือง","LAW"],["รายการทำอาหาร เกษตร ธรรมชาติ","AGR"],["หนัง ซีรีส์ เพลง","ART"]]},
+ {q:"ถ้าต้องทำงานกลุ่ม คุณมักรับบทบาทไหน?",o:[["หัวหน้าทีม ตัดสินใจวางแผน","BUS"],["คนคิดไอเดียสร้างสรรค์","ART"],["คนหาข้อมูล วิเคราะห์เชิงลึก","SCI"],["คนประสานงาน สื่อสารกับคนอื่น","COM"]]},
+ {q:"คุณสนใจประเด็นไหนในสังคมมากที่สุด?",o:[["ความเหลื่อมล้ำ กฎหมาย สิทธิมนุษยชน","LAW"],["สุขภาพ การแพทย์ ระบบสาธารณสุข","MED"],["สิ่งแวดล้อม การเกษตรยั่งยืน","AGR"],["การศึกษา พัฒนาเด็กและเยาวชน","EDU"]]},
+ {q:"ถ้าต้องเลือกงานอดิเรกใหม่ จะเลือกอะไร?",o:[["เขียนโปรแกรม ทำเกม","SCI"],["เล่นดนตรี ร้องเพลง","ART"],["เรียนภาษาใหม่","HUM"],["ปลูกผัก เลี้ยงสัตว์","AGR"]]},
+ {q:"เพื่อนมักบอกว่าคุณเป็นคนแบบไหน?",o:[["มีเหตุผล ชอบถกเถียง","LAW"],["ใจดี ชอบดูแลคนอื่น","MED"],["มีความคิดสร้างสรรค์","ART"],["ช่างพูด นำเสนอเก่ง","COM"]]},
+ {q:"ถ้าให้เลือกทำโปรเจกต์โรงเรียน จะเลือกหัวข้อไหน?",o:[["ออกแบบแอปช่วยแก้ปัญหา","SCI"],["วิจัยพันธุ์พืชท้องถิ่น","AGR"],["ออกแบบโปสเตอร์รณรงค์","ART"],["ตั้งชมรมสอนพิเศษน้อง","EDU"]]},
+ {q:"คุณมองอนาคตตัวเองแบบไหน?",o:[["ผู้ประกอบการ เจ้าของธุรกิจ","BUS"],["วิศวกร นักพัฒนา","ENG"],["หมอ พยาบาล ดูแลผู้ป่วย","MED"],["นักออกแบบ สถาปนิก","ARC"]]},
+ {q:"ถ้ามีเวลาว่าง 1 วัน อยากทำอะไร?",o:[["อ่านนิยาย เขียนบทความ","HUM"],["ไปเที่ยวธรรมชาติ ฟาร์ม สวนสัตว์","AGR"],["ประกอบหุ่นยนต์ ซ่อมเครื่องจักร","ENG"],["ทำคลิป ตัดต่อวิดีโอ","COM"]]},
+ {q:"คุณสนใจเรียนรู้เรื่องไหนมากที่สุด?",o:[["กฎหมาย การเมืองการปกครอง","LAW"],["ภาษาต่างประเทศ วัฒนธรรม","HUM"],["การเงิน การลงทุน","BUS"],["โครงสร้างอาคาร ผังเมือง","ARC"]]},
+ {q:"ถ้าให้เลือกคณะโดยไม่คิดอะไรเลย จะเลือกอะไรจากสัญชาตญาณ?",o:[["แพทยศาสตร์ พยาบาลศาสตร์","MED"],["วิศวกรรมศาสตร์","ENG"],["ครุศาสตร์ ศึกษาศาสตร์","EDU"],["ศิลปกรรมศาสตร์ ดุริยางคศิลป์","ART"]]}
+];
+
+var idx = -1;
+var scores = {};
+var app = document.getElementById('app');
+
+function start(){ idx=-1; scores={}; render(); }
+
+function render(){
+  app.innerHTML = "";
+  if(idx === -1) renderIntro();
+  else if(idx < questions.length) renderQuestion();
+  else renderResult();
+}
+
+function renderIntro(){
+  var d = document.createElement('div');
+  d.className = "intro";
+  d.innerHTML =
+    '<div class="emblem"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.5L21 9l-5 4.6L17.4 21 12 17.3 6.6 21 8 13.6 3 9l6.6-.5z"/></svg></div>'+
+    '<h1 class="title">ค้นหาตัวตน<br>ค้นหาคณะที่ใช่</h1>'+
+    '<p class="subtitle">ตอบคำถาม 15 ข้อสั้นๆ ตามสัญชาตญาณ เพื่อค้นหาว่าคุณเหมาะกับคณะและสายไหนที่สุด</p>'+
+    '<div class="meta-row"><span>15 ข้อ</span><span>·</span><span>ใช้เวลา 3 นาที</span><span>·</span><span>11 สาย</span></div>';
+  var btn = document.createElement('button');
+  btn.className = "btn-primary";
+  btn.textContent = "เริ่มทำแบบทดสอบ";
+  btn.onclick = function(){ idx=0; render(); };
+  d.appendChild(btn);
+  app.appendChild(d);
+}
+
+function renderQuestion(){
+  var wrap = document.createElement('div');
+  var lineHtml = "";
+  for(var i=0;i<questions.length;i++){
+    lineHtml += '<i class="'+(i<=idx?'done':'')+'"></i>';
+  }
+  wrap.innerHTML = '<div class="progress-line">'+lineHtml+'</div>'+
+    '<p class="q-count">ข้อ '+(idx+1)+' จาก '+questions.length+'</p>'+
+    '<p class="q-text">'+questions[idx].q+'</p>';
+  app.appendChild(wrap);
+
+  questions[idx].o.forEach(function(opt){
+    var b = document.createElement('button');
+    b.className = "opt";
+    b.textContent = opt[0];
+    b.onclick = function(){
+      scores[opt[1]] = (scores[opt[1]]||0)+1;
+      idx++;
+      render();
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function renderResult(){
+  var sorted = Object.keys(categories).map(function(k){
+    return {key:k, val:scores[k]||0};
+  }).sort(function(a,b){ return b.val-a.val; });
+  var top = categories[sorted[0].key];
+  var maxVal = sorted[0].val || 1;
+
+  var wrap = document.createElement('div');
+  wrap.className = "letter";
+
+  var rankHtml = "";
+  sorted.slice(1,4).forEach(function(item){
+    var c = categories[item.key];
+    var pctW = Math.round((item.val/maxVal)*100);
+    rankHtml += '<div class="rank-row"><div class="rank-top"><span>'+c.name+'</span><span>'+item.val+' ข้อ</span></div>'+
+      '<div class="rank-bar-outer"><div class="rank-bar-inner" style="width:'+pctW+'%"></div></div></div>';
+  });
+
+  wrap.innerHTML =
+    '<p class="letter-eyebrow">ใบตอบรับผลการค้นหาตัวตน</p>'+
+    '<div class="medal"><svg viewBox="0 0 24 24">'+top.icon+'</svg></div>'+
+    '<h2 class="result-name">'+top.name+'</h2>'+
+    '<p class="result-desc">'+top.desc+'</p>'+
+    '<div class="divider"></div>'+
+    '<p class="fac-label">สาขาที่แนะนำ</p>'+
+    '<p class="fac-list">'+top.fac.join(' · ')+'</p>'+
+    '<p class="fac-label">อันดับรอง</p>'+
+    rankHtml;
+
+  var actions = document.createElement('div');
+  actions.className = "action-col";
+
+  var shareBtn = document.createElement('button');
+  shareBtn.className = "btn-primary";
+  shareBtn.textContent = "แชร์ให้เพื่อนเล่น";
+  shareBtn.onclick = openShare;
+  actions.appendChild(shareBtn);
+
+  var restartBtn = document.createElement('button');
+  restartBtn.className = "btn-secondary";
+  restartBtn.textContent = "ทำแบบทดสอบอีกครั้ง";
+  restartBtn.onclick = start;
+  actions.appendChild(restartBtn);
+
+  wrap.appendChild(actions);
+  app.appendChild(wrap);
+}
+
+var qrRendered = false;
+function openShare(){
+  document.getElementById('linkInput').value = window.location.href;
+  if(!qrRendered){
+    new QRCode(document.getElementById('qrcode'), {
+      text: window.location.href,
+      width: 180,
+      height: 180,
+      colorDark: "#3D0C0C",
+      colorLight: "#ffffff"
+    });
+    qrRendered = true;
+  }
+  document.getElementById('shareModal').classList.add('open');
+}
+function closeShare(){
+  document.getElementById('shareModal').classList.remove('open');
+}
+function copyLink(){
+  var inp = document.getElementById('linkInput');
+  inp.select();
+  navigator.clipboard.writeText(inp.value).then(function(){
+    event.target.textContent = "คัดลอกแล้ว";
+    setTimeout(function(){ event.target.textContent = "คัดลอก"; }, 1500);
+  }).catch(function(){});
+}
+
+start();
+</script>
+</body>
+</html>
